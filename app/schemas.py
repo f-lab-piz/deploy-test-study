@@ -1,10 +1,13 @@
 from pydantic import BaseModel
 from datetime import datetime
 from typing import Optional
+from decimal import Decimal
 
 class ItemBase(BaseModel):
     name: str
     description: Optional[str] = None
+    price: Optional[Decimal] = None
+    stock: int = 0
 
 class ItemCreate(ItemBase):
     pass
