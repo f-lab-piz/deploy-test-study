@@ -11,8 +11,10 @@ RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 애플리케이션 코드 복사 (app 디렉토리만)
+# 애플리케이션 코드 복사
 COPY app ./app
+COPY alembic.ini .
+COPY alembic ./alembic
 
 # 포트 8000 노출
 EXPOSE 8000
