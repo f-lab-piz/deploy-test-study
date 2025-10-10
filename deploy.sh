@@ -11,9 +11,26 @@ echo "=== 무중단 배포 시작 ==="
 echo "1. 새 이미지 빌드 중..."
 docker-compose build
 
+# 데이터베이스 마이그레이션 실행
+echo ""
+echo "2. 데이터베이스 마이그레이션 실행..."
+echo "   - 현재 마이그레이션 상태 확인"
+docker-compose run --rm app1 alembic current
+
+echo "   - 마이그레이션 적용 (upgrade head)"
+if docker-compose run --rm app1 alembic upgrade head; then
+    echo "   - 마이그레이션 완료!"
+else
+    echo "   - 오류: 마이그레이션 실패! 배포를 중단합니다."
+    exit 1
+fi
+
+echo "   - 마이그레이션 후 상태 확인"
+docker-compose run --rm app1 alembic current
+
 # app1 배포
 echo ""
-echo "2. app1 배포 시작..."
+echo "3. app1 배포 시작..."
 echo "   - app1 Graceful Shutdown 시작 (SIGTERM 전송)"
 docker-compose stop -t 30 app1
 
@@ -38,12 +55,12 @@ echo "   - app1 배포 완료!"
 
 # 중간 대기 (안정화)
 echo ""
-echo "3. 잠시 대기 중 (20초)..."
+echo "4. 잠시 대기 중 (20초)..."
 sleep 20
 
 # app2 배포
 echo ""
-echo "4. app2 배포 시작..."
+echo "5. app2 배포 시작..."
 echo "   - app2 Graceful Shutdown 시작 (SIGTERM 전송)"
 docker-compose stop -t 30 app2
 
